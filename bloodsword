@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BloodSword OSINT // Intelligence & Academy</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      background-color: #f5f5f7;
+      color: #18181b;
+      font-family: 'Inter', sans-serif;
+      background-image:
+        linear-gradient(to right, rgba(24, 24, 27, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(24, 24, 27, 0.025) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+    .font-display { font-family: 'Space Grotesk', sans-serif; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+    .card-clean {
+      background-color: #ffffff;
+      border: 1px solid #e4e4e7;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .card-clean:hover {
+      transform: translateY(-2px);
+      border-color: #fda4af;
+      box-shadow: 0 10px 24px -12px rgba(225, 29, 72, 0.18);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-rose-600 selection:text-white">
+  <header class="sticky top-0 z-40 border-b border-zinc-200 bg-white/95 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('catalog')">
+        <div class="w-10 h-10 rounded-xl bg-zinc-950 text-white flex items-center justify-center shadow-sm p-1.5">
+          <svg class="w-full h-full" viewBox="0 0 64 64" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="19" cy="11" r="4.2"/>
+            <circle cx="10" cy="33" r="4.2"/>
+            <circle cx="54" cy="36" r="4.2"/>
+            <path d="M23 13c4-2 9 1 10 7 2 5 6 7 11 5 5-2 9 2 8 8-1 5-5 8-9 8-1 6-5 10-10 11l-1-9c-4-1-7-4-8-9-4 0-7-3-7-8 0-5 3-8 7-7-1-5 1-8 9-8z"/>
+            <path d="M23 31c2-1.5 5-1.5 7 0-2 1-5 1-7 0zm11 0c2-1.5 5-1.5 7 0-2 1-5 1-7 0z" fill="#09090b"/>
+            <path d="M25 57l2-14c0.4-2.5 2-4.5 3-5.5V29c0-1.4 2-1.4 2 0v9.5l3.5-2.2c1.2-0.7 2.6 0.6 2 1.9l-2 4.5 3.5 1.2c1.2 0.4 1.5 2 0.6 2.9L38 57H25z"/>
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <div class="font-display font-bold text-base sm:text-lg tracking-wide text-zinc-900">BLOODSWORD OSINT</div>
+          <div class="font-mono text-[11px] text-rose-600">v2.8 // RECON</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="switchTab('academy')" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium bg-rose-600 hover:bg-rose-700 text-white transition">
+          Начать обучение
+        </button>
+      </div>
+    </div>
+    <div class="border-t border-zinc-200/80 bg-zinc-50 px-4 py-2 flex items-center gap-2 overflow-x-auto">
+      <button id="tab-btn-catalog" onclick="switchTab('catalog')" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-rose-600 text-white shrink-0">
+        Каталог (<span id="total-count">0</span>)
+      </button>
+      <button id="tab-btn-academy" onclick="switchTab('academy')" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-white border border-zinc-200 text-zinc-700 hover:border-rose-300 shrink-0">
+        Академия
+      </button>
+      <button id="tab-btn-favs" onclick="openFavorites()" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-white border border-zinc-200 text-zinc-700 hover:border-rose-300 shrink-0">
+        Избранное (<span id="fav-count">0</span>)
+      </button>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <section id="section-catalog" class="space-y-5">
+      <div class="card-clean rounded-2xl p-5 sm:p-7 space-y-4">
+        <div>
+          <h1 class="font-display text-2xl sm:text-3xl font-bold text-zinc-900">
+            <span class="text-rose-600">BloodSword OSINT:</span> Каталог инструментов
+          </h1>
+          <p class="text-sm text-zinc-600 mt-1">
+            Инструменты разведки по открытым источникам, фильтры по разделам и обучение для новичков.
+          </p>
+        </div>
+        <input id="search-input" type="text" placeholder="Поиск по названию, тегу или задаче..." oninput="renderTools()"
+          class="w-full bg-zinc-50 focus:bg-white border border-zinc-200 focus:border-rose-500 rounded-xl px-4 py-2.5 text-sm text-zinc-900 outline-none" />
+        <div id="category-pills" class="flex flex-wrap gap-2"></div>
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <select id="license-filter" onchange="renderTools()" class="bg-zinc-50 border border-zinc-200 text-xs text-zinc-700 rounded-lg px-3 py-2 outline-none">
+            <option value="ALL">Все лицензии</option>
+            <option value="Open Source">Open Source</option>
+            <option value="Free / Web">Free / Web</option>
+            <option value="Freemium">Freemium</option>
+          </select>
+          <button onclick="resetFilters()" class="px-3 py-2 rounded-lg text-xs text-rose-600 hover:underline">
+            Сбросить фильтры
+          </button>
+        </div>
+      </div>
+      <div class="text-xs text-zinc-500 px-1">
+        Показано инструментов: <strong id="shown-count" class="text-zinc-800 font-mono">0</strong>
+      </div>
+      <div id="tools-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <section id="section-academy" class="hidden space-y-6">
+      <div class="card-clean rounded-2xl p-5 sm:p-7 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+          <span class="text-xs font-mono font-semibold text-rose-600">АКАДЕМИЯ ДЛЯ НОВИЧКОВ</span>
+          <h2 class="font-display text-2xl font-bold text-zinc-900 mt-1">Базовый курс OSINT</h2>
+          <p class="text-sm text-zinc-600 mt-1">Пройдите модули, соберите Google Dork и проверьте знания.</p>
+        </div>
+        <div class="bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-3 text-right shrink-0">
+          <div class="text-[11px] font-mono text-zinc-500">ПРОГРЕСС</div>
+          <div id="academy-progress" class="font-mono text-lg font-bold text-rose-600">0%</div>
+        </div>
+      </div>
+      <div id="modules-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      <div class="card-clean rounded-2xl p-5 sm:p-6 space-y-4">
+        <h3 class="font-display text-lg font-bold text-zinc-900">Конструктор Google Dorks</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <input id="dork-site" type="text" placeholder="site: example.com" oninput="updateDork()" class="bg-zinc-50 border border-zinc-200 rounded-lg px-3 py-2 text-sm font-mono outline-none">
+          <input id="dork-ft" type="text" placeholder="filetype: pdf" oninput="updateDork()" class="bg-zinc-50 border border-zinc-200 rounded-lg px-3 py-2 text-sm font-mono outline-none">
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2 bg-zinc-50 p-3 rounded-xl border border-zinc-200 items-stretch sm:items-center">
+          <code id="dork-preview" class="flex-1 text-xs sm:text-sm font-mono text-rose-600 overflow-x-auto">Введите параметры...</code>
+          <button onclick="openDork()" class="px-4 py-2 rounded-lg bg-rose-600 text-white text-xs font-medium shrink-0">Искать в Google ↗</button>
+        </div>
+      </div>
+      <div id="quiz-box" class="card-clean rounded-2xl p-5 sm:p-6 space-y-3"></div>
+    </section>
+  </main>
+
+  <div id="modal" class="fixed inset-0 z-50 hidden bg-black/50 flex items-center justify-center p-4" onclick="closeModal()">
+    <div class="bg-white border border-zinc-200 rounded-2xl max-w-lg w-full p-6 space-y-4" onclick="event.stopPropagation()">
+      <div class="flex justify-between items-start gap-3">
+        <div>
+          <span id="m-cat" class="text-xs font-mono text-rose-600"></span>
+          <h3 id="m-title" class="font-display text-xl font-bold text-zinc-900"></h3>
+        </div>
+        <button onclick="closeModal()" class="text-zinc-400 hover:text-zinc-900 text-2xl leading-none">&times;</button>
+      </div>
+      <p id="m-desc" class="text-sm text-zinc-600"></p>
+      <div class="bg-zinc-50 border border-zinc-200 rounded-xl p-3 text-xs text-zinc-700">
+        <strong class="text-rose-600 block mb-1">Сценарий:</strong>
+        <span id="m-use"></span>
+      </div>
+      <div id="m-cli-wrap" class="hidden">
+        <code id="m-cli" class="block bg-zinc-900 text-emerald-400 text-xs font-mono p-3 rounded-lg overflow-x-auto"></code>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeModal()" class="px-4 py-2 text-xs text-zinc-600">Закрыть</button>
+        <a id="m-link" href="#" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-lg bg-rose-600 text-white text-xs font-medium">Открыть ↗</a>
+      </div>
+    </div>
+  </div>
+    <script>
+    const CATS = [
+      { id: 'ALL', name: 'Все' },
+      { id: 'SOCMINT', name: 'SOCMINT' },
+      { id: 'NET', name: 'Сеть' },
+      { id: 'GEOINT', name: 'GEOINT' },
+      { id: 'LEAKS', name: 'Утечки' },
+      { id: 'PHONE', name: 'Телефоны' },
+      { id: 'DARK', name: 'Даркнет' },
+      { id: 'FRAMEWORK', name: 'Фреймворки' }
+    ];
+    const TOOLS = [
+      { id: 1, name: 'Sherlock', cat: 'SOCMINT', lic: 'Open Source', url: 'https://github.com/sherlock-project/sherlock', desc: 'Поиск аккаунтов по точному никнейму на 400+ площадках.', use: 'Проверка регистрации юзернейма в соцсетях.', cli: 'sherlock username', tags: ['username', 'cli'] },
+      { id: 2, name: 'Maigret', cat: 'SOCMINT', lic: 'Open Source', url: 'https://github.com/soxoj/maigret', desc: 'Поиск по никнейму на 2500+ сайтах с разбором профилей.', use: 'Глубокий поиск профилей и данных.', cli: 'maigret username', tags: ['username', 'osint'] },
+      { id: 3, name: 'WhatsMyName', cat: 'SOCMINT', lic: 'Free / Web', url: 'https://whatsmyname.app/', desc: 'Веб-поиск никнеймов прямо в браузере.', use: 'Быстрая проверка ника без консоли.', cli: '', tags: ['web', 'username'] },
+      { id: 4, name: 'InstaLoader', cat: 'SOCMINT', lic: 'Open Source', url: 'https://instaloader.github.io/', desc: 'Скачивание постов, историй и метаданных открытых профилей Instagram.', use: 'Анализ открытых публикаций и дат.', cli: 'instaloader profile', tags: ['instagram', 'cli'] },
+      { id: 5, name: 'Shodan', cat: 'NET', lic: 'Freemium', url: 'https://www.shodan.io/', desc: 'Поиск подключенных к сети серверов, камер и открытых портов.', use: 'Проверка открытых портов и баннеров по IP.', cli: 'shodan host 8.8.8.8', tags: ['ip', 'ports'] },
+      { id: 6, name: 'Censys', cat: 'NET', lic: 'Freemium', url: 'https://search.censys.io/', desc: 'Анализ хостов и SSL/TLS-сертификатов.', use: 'Поиск связанных хостов по сертификатам.', cli: '', tags: ['ssl', 'ip'] },
+      { id: 7, name: 'crt.sh', cat: 'NET', lic: 'Free / Web', url: 'https://crt.sh/', desc: 'Поиск по логам Certificate Transparency для выявления поддоменов.', use: 'Поиск поддоменов через SSL-сертификаты.', cli: '', tags: ['ssl', 'subdomains'] },
+      { id: 8, name: 'Amass', cat: 'NET', lic: 'Open Source', url: 'https://github.com/owasp-amass/amass', desc: 'Перечисление субдоменов и картирование сети.', use: 'Сбор списка поддоменов домена.', cli: 'amass enum -passive -d example.com', tags: ['dns', 'cli'] },
+      { id: 9, name: 'Subfinder', cat: 'NET', lic: 'Open Source', url: 'https://github.com/projectdiscovery/subfinder', desc: 'Быстрый пассивный поиск поддоменов.', use: 'Оперативный сбор поддоменов.', cli: 'subfinder -d example.com', tags: ['subdomains', 'cli'] },
+      { id: 10, name: 'Google Earth', cat: 'GEOINT', lic: 'Free / Web', url: 'https://www.google.com/earth/versions/', desc: 'Спутниковые снимки с историческими слоями.', use: 'Сверка изменений местности во времени.', cli: '', tags: ['maps', 'geo'] },
+      { id: 11, name: 'SunCalc', cat: 'GEOINT', lic: 'Free / Web', url: 'https://www.suncalc.org/', desc: 'Расчёт положения солнца, направления и длины теней.', use: 'Оценка времени съёмки по теням.', cli: '', tags: ['sun', 'time'] },
+      { id: 12, name: 'Overpass Turbo', cat: 'GEOINT', lic: 'Free / Web', url: 'https://overpass-turbo.eu/', desc: 'Запросы к OpenStreetMap по объектам и расстояниям.', use: 'Поиск мест по ориентирам на карте.', cli: '', tags: ['osm', 'maps'] },
+      { id: 13, name: 'ExifTool', cat: 'GEOINT', lic: 'Open Source', url: 'https://exiftool.org/', desc: 'Чтение и анализ EXIF и метаданных файлов.', use: 'Проверка метаданных оригинальных файлов.', cli: 'exiftool photo.jpg', tags: ['exif', 'cli'] },
+      { id: 14, name: 'Have I Been Pwned', cat: 'LEAKS', lic: 'Free / Web', url: 'https://haveibeenpwned.com/', desc: 'Проверка email и доменов по известным утечкам.', use: 'Проверка фигурирования почты в утечках.', cli: '', tags: ['email', 'breach'] },
+      { id: 15, name: 'Holehe', cat: 'LEAKS', lic: 'Open Source', url: 'https://github.com/megadose/holehe', desc: 'Проверка регистрации email на 120+ сервисах.', use: 'Выявление площадок по адресу почты.', cli: 'holehe mail@example.com', tags: ['email', 'cli'] },
+      { id: 16, name: 'Epieos', cat: 'LEAKS', lic: 'Freemium', url: 'https://epieos.com/', desc: 'Поиск открытых данных по адресу Gmail.', use: 'Проверка публичного профиля по почте.', cli: '', tags: ['gmail', 'web'] },
+      { id: 17, name: 'Hunter.io', cat: 'LEAKS', lic: 'Freemium', url: 'https://hunter.io/', desc: 'Поиск публичных корпоративных email по домену.', use: 'Сбор открытых контактов по домену.', cli: '', tags: ['email', 'domain'] },
+      { id: 18, name: 'PhoneInfoga', cat: 'PHONE', lic: 'Open Source', url: 'https://github.com/sundowndev/phoneinfoga', desc: 'Базовый анализ номера телефона и поисковых запросов.', use: 'Первичная проверка формата и оператора.', cli: 'phoneinfoga scan -n "+15551234567"', tags: ['phone', 'cli'] },
+      { id: 19, name: 'TGStat', cat: 'PHONE', lic: 'Freemium', url: 'https://tgstat.ru/', desc: 'Аналитика открытых Telegram-каналов и поиск по постам.', use: 'Поиск упоминаний в открытом Telegram.', cli: '', tags: ['telegram', 'web'] },
+      { id: 20, name: 'Ahmia.fi', cat: 'DARK', lic: 'Free / Web', url: 'https://ahmia.fi/', desc: 'Поисковик по индексируемым сервисам Tor (.onion).', use: 'Поиск в открытом индексе onion-ресурсов.', cli: '', tags: ['tor', 'onion'] },
+      { id: 21, name: 'Arkham', cat: 'DARK', lic: 'Freemium', url: 'https://platform.arkhamintelligence.com/', desc: 'Аналитика блокчейн-адресов и транзакций.', use: 'Отслеживание публичных переводов.', cli: '', tags: ['crypto', 'web'] },
+      { id: 22, name: 'SpiderFoot', cat: 'FRAMEWORK', lic: 'Open Source', url: 'https://github.com/smicallef/spiderfoot', desc: 'Автоматизированный OSINT-сканер с веб-панелью.', use: 'Первичный сбор данных по цели.', cli: 'spiderfoot -l 127.0.0.1:5001', tags: ['scanner', 'web'] },
+      { id: 23, name: 'theHarvester', cat: 'FRAMEWORK', lic: 'Open Source', url: 'https://github.com/laramies/theHarvester', desc: 'Сбор email, субдоменов и хостов из открытых источников.', use: 'Быстрая разведка по домену.', cli: 'theHarvester -d example.com -b all', tags: ['recon', 'cli'] },
+      { id: 24, name: 'Wayback Machine', cat: 'FRAMEWORK', lic: 'Free / Web', url: 'https://web.archive.org/', desc: 'Архив веб-страниц за прошлые годы.', use: 'Просмотр прежних версий сайтов.', cli: '', tags: ['archive', 'web'] }
+    ];
+    const MODULES = [
+      { id: 'm1', title: '1. Введение в OSINT', text: 'Работа только с открытыми источниками, проверка фактов и фиксация ссылок.' },
+      { id: 'm2', title: '2. Базовый OPSEC', text: 'Не используйте личные аккаунты для поиска и разделяйте рабочие профили.' },
+      { id: 'm3', title: '3. Google Dorks', text: 'Используйте операторы site: и filetype: для точного поиска документов.' },
+      { id: 'm4', title: '4. Пивотинг и проверка связей', text: 'Сопоставляйте никнеймы, почту и детали аккуратно, без ложных выводов.' }
+    ];
+    let activeCat = 'ALL', onlyFav = false;
+    let favs = JSON.parse(localStorage.getItem('bs_favs') || '[]');
+    let doneMods = JSON.parse(localStorage.getItem('bs_mods') || '[]');
+
+    function init() {
+      document.getElementById('total-count').textContent = TOOLS.length;
+      updateFavBadge();
+      renderPills();
+      renderTools();
+      renderModules();
+      renderQuiz();
+    }
+    function switchTab(name) {
+      const isCat = name === 'catalog';
+      document.getElementById('section-catalog').classList.toggle('hidden', !isCat);
+      document.getElementById('section-academy').classList.toggle('hidden', isCat);
+      document.getElementById('tab-btn-catalog').className = isCat ? 'px-3.5 py-1.5 rounded-lg text-xs font-medium bg-rose-600 text-white shrink-0' : 'px-3.5 py-1.5 rounded-lg text-xs font-medium bg-white border border-zinc-200 text-zinc-700 shrink-0';
+      document.getElementById('tab-btn-academy').className = !isCat ? 'px-3.5 py-1.5 rounded-lg text-xs font-medium bg-rose-600 text-white shrink-0' : 'px-3.5 py-1.5 rounded-lg text-xs font-medium bg-white border border-zinc-200 text-zinc-700 shrink-0';
+    }
+    function openFavorites() {
+      onlyFav = true;
+      switchTab('catalog');
+      renderTools();
+    }
+    function resetFilters() {
+      activeCat = 'ALL';
+      onlyFav = false;
+      document.getElementById('search-input').value = '';
+      document.getElementById('license-filter').value = 'ALL';
+      renderPills();
+      renderTools();
+    }
+    function renderPills() {
+      document.getElementById('category-pills').innerHTML = CATS.map(c => {
+        const active = activeCat === c.id;
+        return `<button onclick="activeCat='${c.id}';onlyFav=false;renderPills();renderTools();" class="px-3 py-1.5 rounded-full text-xs font-medium border ${active ? 'bg-rose-600 border-rose-600 text-white' : 'bg-white border-zinc-200 text-zinc-700'}">${c.name}</button>`;
+      }).join('');
+    }
+    function toggleFav(e, id) {
+      e.stopPropagation();
+      favs = favs.includes(id) ? favs.filter(x => x !== id) : [...favs, id];
+      localStorage.setItem('bs_favs', JSON.stringify(favs));
+      updateFavBadge();
+      renderTools();
+    }
+    function updateFavBadge() {
+      document.getElementById('fav-count').textContent = favs.length;
+    }
+    function renderTools() {
+      const q = document.getElementById('search-input').value.toLowerCase().trim();
+      const lic = document.getElementById('license-filter').value;
+      const list = TOOLS.filter(t =>
+        (activeCat === 'ALL' || t.cat === activeCat) &&
+        (lic === 'ALL' || t.lic === lic) &&
+        (!onlyFav || favs.includes(t.id)) &&
+        (!q || t.name.toLowerCase().includes(q) || t.desc.toLowerCase().includes(q) || t.tags.some(g => g.includes(q)))
+      );
+      document.getElementById('shown-count').textContent = list.length;
+      document.getElementById('tools-grid').innerHTML = list.length ? list.map(t => {
+        const isF = favs.includes(t.id);
+        return `<div onclick="openModal(${t.id})" class="card-clean cursor-pointer rounded-xl p-5 flex flex-col justify-between gap-3">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-display font-bold text-lg text-zinc-900">${t.name}</h3>
+              <button onclick="toggleFav(event,${t.id})" class="text-base ${isF ? 'text-rose-600' : 'text-zinc-400'}">${isF ? '★' : '☆'}</button>
+            </div>
+            <div class="flex flex-wrap gap-1">${t.tags.map(g => `<span class="text-[11px] font-mono px-2 py-0.5 rounded bg-zinc-100 text-zinc-600">${g}</span>`).join('')}</div>
+            <p class="text-xs sm:text-sm text-zinc-600">${t.desc}</p>
+          </div>
+          <div class="pt-2 border-t border-zinc-100 flex justify-between items-center text-xs">
+            <span class="text-rose-600 font-medium">Подробнее →</span>
+            <span class="font-mono text-zinc-400">${t.lic}</span>
+          </div>
+        </div>`;
+      }).join('') : '<div class="col-span-full card-clean rounded-xl p-8 text-center text-sm text-zinc-500">Ничего не найдено</div>';
+    }
+    function openModal(id) {
+      const t = TOOLS.find(x => x.id === id);
+      if (!t) return;
+      document.getElementById('m-cat').textContent = `${t.cat} • ${t.lic}`;
+      document.getElementById('m-title').textContent = t.name;
+      document.getElementById('m-desc').textContent = t.desc;
+      document.getElementById('m-use').textContent = t.use;
+      document.getElementById('m-link').href = t.url;
+      const wrap = document.getElementById('m-cli-wrap');
+      if (t.cli) { wrap.classList.remove('hidden'); document.getElementById('m-cli').textContent = t.cli; }
+      else { wrap.classList.add('hidden'); }
+      document.getElementById('modal').classList.remove('hidden');
+    }
+    function closeModal() { document.getElementById('modal').classList.add('hidden'); }
+    function renderModules() {
+      document.getElementById('modules-list').innerHTML = MODULES.map(m => {
+        const ok = doneMods.includes(m.id);
+        return `<div class="card-clean rounded-xl p-5 flex flex-col justify-between gap-3">
+          <div><h4 class="font-display font-bold text-zinc-900">${m.title}</h4><p class="text-xs sm:text-sm text-zinc-600 mt-1">${m.text}</p></div>
+          <button onclick="toggleMod('${m.id}')" class="self-end px-3 py-1.5 rounded-lg text-xs font-medium ${ok ? 'bg-rose-600 text-white' : 'bg-zinc-100 text-zinc-700'}">${ok ? '✓ Изучено' : 'Отметить'}</button>
+        </div>`;
+      }).join('');
+      document.getElementById('academy-progress').textContent = `${Math.round((doneMods.length / MODULES.length) * 100)}%`;
+    }
+    function toggleMod(id) {
+      doneMods = doneMods.includes(id) ? doneMods.filter(x => x !== id) : [...doneMods, id];
+      localStorage.setItem('bs_mods', JSON.stringify(doneMods));
+      renderModules();
+    }
+    function getDork() {
+      const s = document.getElementById('dork-site').value.trim();
+      const f = document.getElementById('dork-ft').value.trim();
+      return [s ? `site:${s}` : '', f ? `filetype:${f}` : ''].filter(Boolean).join(' ');
+    }
+    function updateDork() {
+      document.getElementById('dork-preview').textContent = getDork() || 'Введите параметры...';
+    }
+    function openDork() {
+      const q = getDork();
+      if (q) window.open(`https://www.google.com/search?q=${encodeURIComponent(q)}`, '_blank', 'noopener,noreferrer');
+    }
+    function renderQuiz() {
+      document.getElementById('quiz-box').innerHTML = `
+        <h4 class="font-display font-bold text-zinc-900">Быстрый вопрос: какой оператор ограничивает поиск доменом?</h4>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="checkQuiz(this, true)" class="px-3 py-2 rounded-lg border border-zinc-200 text-xs font-mono">site:example.com</button>
+          <button onclick="checkQuiz(this, false)" class="px-3 py-2 rounded-lg border border-zinc-200 text-xs font-mono">host@example.com</button>
+        </div>
+        <p id="quiz-ans" class="text-xs font-medium text-zinc-600"></p>`;
+    }
+    function checkQuiz(_, ok) {
+      document.getElementById('quiz-ans').textContent = ok ? '✓ Верно — оператор site: задаёт домен.' : '✕ Неверно — используется site:.';
+    }
+    init();
+  </script>
+</body>
+</html>
